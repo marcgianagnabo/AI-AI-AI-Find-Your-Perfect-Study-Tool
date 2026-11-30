@@ -1,0 +1,6 @@
+# The original project archive is retained locally, not needed by the site.
+/MATH 10 FINAL PROJECT.zip
+
+# Keep only the cover image used by the website in the repository.
+/assets/*
+!/assets/TITLE PAGE.png

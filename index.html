@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f6" />
+    <meta
+      name="description"
+      content="A short, student-made study preference quiz that uses cosine similarity to suggest an AI study tool."
+    />
+    <title>AI-AI-AI — Find Your Study Tool</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="cover" id="cover">
+      <img
+        class="cover-image"
+        src="assets/TITLE%20PAGE.png"
+        alt="AI-AI-AI: Find Your Perfect Study Tool, with a friendly robot"
+        fetchpriority="high"
+      />
+      <div class="cover-caption">
+        <span>MATH 10 · FINAL PROJECT</span>
+        <button class="text-button" type="button" id="start-btn">Start the quiz <span aria-hidden="true">↓</span></button>
+      </div>
+    </header>
+
+    <main class="page" id="app-flow">
+      <nav class="stepper" aria-label="Project sections">
+        <button class="step-link active" type="button" data-step="1">01 <span>About</span></button>
+        <button class="step-link" type="button" data-step="2">02 <span>AI &amp; math</span></button>
+        <button class="step-link" type="button" data-step="3">03 <span>Your quiz</span></button>
+        <button class="step-link" type="button" data-step="4">04 <span>Takeaway</span></button>
+      </nav>
+
+      <section class="step-section active" id="step-1">
+        <div class="section-heading">
+          <p class="eyebrow">A study preference quiz</p>
+          <h1>Find a study tool<br />that fits <em>you.</em></h1>
+          <p class="intro-copy">
+            Answer 10 quick statements about how you like to study. Your answers become a
+            four-number vector, which is compared with seven study-tool profiles.
+          </p>
+        </div>
+
+        <div class="axis-list" aria-label="The four study preference axes">
+          <div><span>01</span><p><strong>Recall or review</strong><br />Practice questions, or clear summaries?</p></div>
+          <div><span>02</span><p><strong>Guided or self-directed</strong><br />Step-by-step help, or your own plan?</p></div>
+          <div><span>03</span><p><strong>Multimedia or text</strong><br />Audio and visuals, or written notes?</p></div>
+          <div><span>04</span><p><strong>Free-first or feature-rich</strong><br />Free access, or a bigger toolset?</p></div>
+        </div>
+
+        <div class="section-actions">
+          <button class="button button-quiet" type="button" data-scroll-cover>↑ Back to cover</button>
+          <button class="button button-dark" type="button" data-next="2">How does it work? <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="step-section" id="step-2">
+        <div class="section-heading">
+          <p class="eyebrow">A little context</p>
+          <h1>AI is math<br />at <em>work.</em></h1>
+          <p class="intro-copy">
+            AI tools use patterns in data to generate answers, organize information, and
+            suggest what might be useful. They can help with studying, but they can also
+            make mistakes.
+          </p>
+        </div>
+
+        <div class="concept-list">
+          <div><span class="concept-mark">x</span><p><strong>Vectors</strong><br />Preferences and tool features can be represented as lists of numbers.</p></div>
+          <div><span class="concept-mark">∠</span><p><strong>Similarity</strong><br />Cosine similarity compares the direction of two vectors to find a close fit.</p></div>
+          <div><span class="concept-mark">Σ</span><p><strong>Prediction</strong><br />Generative AI uses learned patterns to predict likely next words or steps.</p></div>
+          <div><span class="concept-mark">↗</span><p><strong>Optimization</strong><br />Training adjusts model parameters to reduce errors over time.</p></div>
+        </div>
+
+        <div class="section-actions">
+          <button class="button button-quiet" type="button" data-next="1">← About this quiz</button>
+          <button class="button button-dark" type="button" data-next="3">Take the quiz <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="step-section" id="step-3">
+        <div class="quiz-heading">
+          <div class="section-heading">
+            <p class="eyebrow">10 statements · no time limit</p>
+            <h1>How do <em>you</em><br />like to study?</h1>
+            <p class="intro-copy">Choose the response that feels most like you. You can change an answer any time.</p>
+          </div>
+          <button class="button button-quiet sample-button" type="button" id="demo-fill-btn">Try sample answers</button>
+        </div>
+
+        <div class="progress" aria-live="polite">
+          <div class="progress-copy"><span id="progress-label">0 of 10 answered</span><span id="progress-pct">0%</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <span id="progress-bar"></span>
+          </div>
+        </div>
+
+        <p class="error-message" id="error-box" role="alert" hidden>Please answer all 10 statements to see your match.</p>
+        <div class="questions" id="questions-container"></div>
+
+        <div class="section-actions quiz-actions">
+          <button class="button button-quiet" type="button" data-next="2">← Back</button>
+          <div class="action-group">
+            <button class="button button-quiet" type="button" id="clear-btn">Clear answers</button>
+            <button class="button button-dark" type="button" id="compute-btn">Show my match <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <section class="result-panel" id="result-panel" aria-live="polite" hidden>
+          <div id="match-card"></div>
+          <div class="section-actions">
+            <button class="button button-quiet" type="button" data-next="3">← Edit answers</button>
+            <button class="button button-dark" type="button" data-next="4">Continue <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+      </section>
+
+      <section class="step-section" id="step-4">
+        <div class="section-heading">
+          <p class="eyebrow">Before you go</p>
+          <h1>Use AI with<br /><em>intention.</em></h1>
+          <p class="intro-copy">
+            This is a classroom project, not an official personality test or a sponsored
+            recommendation. A close match is just a starting point—choose tools that
+            work for your needs and check their privacy and pricing.
+          </p>
+        </div>
+
+        <div class="ethics-list">
+          <p><span>01</span><strong>Learn, don’t copy.</strong> Use a tool to understand a step, then try it yourself.</p>
+          <p><span>02</span><strong>Check the answer.</strong> Compare AI-generated information with class materials.</p>
+          <p><span>03</span><strong>Protect your data.</strong> Think before sharing personal or school information.</p>
+          <p><span>04</span><strong>Keep it accessible.</strong> Consider cost, language, and access to devices or internet.</p>
+        </div>
+
+        <div class="section-actions">
+          <button class="button button-quiet" type="button" data-next="3">← Back to results</button>
+          <button class="button button-dark" type="button" id="retake-btn">Start over ↺</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>AI-AI-AI: Find Your Perfect Study Tool</span>
+      <span>MATH 10 · Mathematics &amp; AI</span>
+    </footer>
+  </body>
+</html>
