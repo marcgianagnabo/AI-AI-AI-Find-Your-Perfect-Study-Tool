@@ -25,19 +25,27 @@ const TOOLS = [
 const answers = Array(STATEMENTS.length).fill(null);
 const questionsContainer = document.querySelector("#questions-container");
 const sections = [...document.querySelectorAll(".step-section")];
+let currentQuestion = 0;
+let advanceTimer;
+
+function cancelAdvance() {
+  window.clearTimeout(advanceTimer);
+  advanceTimer = undefined;
+}
 
 function goToStep(step) {
+  cancelAdvance();
   sections.forEach((section) => section.classList.toggle("active", section.id === `step-${step}`));
   document.querySelector("#app-flow").scrollIntoView({ behavior: "smooth", block: "start" });
   if (step === 3) {
-    questionsContainer.classList.remove("animate-in");
-    void questionsContainer.offsetWidth;
-    questionsContainer.classList.add("animate-in");
+    renderQuestions();
   }
 }
 
 function renderQuestions() {
-  questionsContainer.innerHTML = STATEMENTS.map((statement, index) => {
+  cancelAdvance();
+  const index = currentQuestion;
+  const statement = STATEMENTS[index];
     const options = [1, 2, 3, 4, 5].map((value) => `
       <button
         class="scale-option"
@@ -45,19 +53,20 @@ function renderQuestions() {
         data-question="${index}"
         data-value="${value}"
         aria-label="Statement ${index + 1}: ${value} of 5"
-        aria-pressed="false"
+        aria-pressed="${answers[index] === value}"
       >${value}</button>
     `).join("");
 
-    return `
-      <article class="question" id="question-${index}" style="--question-index:${index}">
-        <div class="question-meta"><span>Statement ${String(index + 1).padStart(2, "0")} / 10</span><span>${statement.label}</span></div>
-        <p class="question-text">${statement.text}</p>
+    questionsContainer.innerHTML = `
+      <article class="question" id="question-${index}" aria-labelledby="question-text">
+        <div class="question-meta"><span>Statement ${String(index + 1).padStart(2, "0")} / 10</span></div>
+        <h2 class="question-text" id="question-text" tabindex="-1">${statement.text}</h2>
         <div class="scale-labels" aria-hidden="true"><span>Strongly disagree</span><span>Strongly agree</span></div>
         <div class="scale-options" role="group" aria-label="Rate statement ${index + 1} from strongly disagree to strongly agree">${options}</div>
       </article>
     `;
-  }).join("");
+  document.querySelector("#previous-btn").hidden = index === 0;
+  document.querySelector("#compute-btn").hidden = index !== STATEMENTS.length - 1 || answers[index] === null;
 }
 
 function updateProgress() {
@@ -71,24 +80,22 @@ function updateProgress() {
 }
 
 function pickAnswer(questionIndex, value) {
+  if (advanceTimer !== undefined || questionIndex !== currentQuestion) return;
   const question = document.querySelector(`#question-${questionIndex}`);
-  const wasSelected = answers[questionIndex] === value;
-  question.querySelectorAll(".scale-option").forEach((button) => button.classList.remove("is-resetting"));
-  if (wasSelected) {
-    answers[questionIndex] = null;
-    const selectedButton = question.querySelector(`[data-value="${value}"]`);
-    selectedButton.classList.add("is-resetting");
-    selectedButton.setAttribute("aria-pressed", "false");
-    selectedButton.addEventListener("animationend", () => selectedButton.classList.remove("is-resetting"), { once: true });
-    updateProgress();
-    return;
-  }
-
   answers[questionIndex] = value;
   question.querySelectorAll(".scale-option").forEach((button) => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.value) === value));
   });
   updateProgress();
+  if (currentQuestion < STATEMENTS.length - 1) {
+    advanceTimer = window.setTimeout(() => {
+      currentQuestion += 1;
+      renderQuestions();
+      document.querySelector("#question-text").focus({ preventScroll: true });
+    }, 250);
+  } else {
+    document.querySelector("#compute-btn").hidden = false;
+  }
 }
 
 function formatVector(vector) {
@@ -98,6 +105,8 @@ function formatVector(vector) {
 function computeMatch() {
   const missingIndex = answers.findIndex((answer) => answer === null);
   if (missingIndex !== -1) {
+    currentQuestion = missingIndex;
+    renderQuestions();
     document.querySelector("#error-box").hidden = false;
     document.querySelector(`#question-${missingIndex}`).scrollIntoView({ behavior: "smooth", block: "center" });
     document.querySelector(`#question-${missingIndex} .scale-option`).focus({ preventScroll: true });
@@ -139,7 +148,6 @@ function computeMatch() {
       <div class="match-score">${best.percent}%<span class="visually-hidden"> cosine match</span></div>
     </div>
     <p class="match-copy">${best.desc}</p>
-    <p class="tip"><strong>A thoughtful way to use it:</strong> ${best.tip}</p>
     <details class="math-details">
       <summary>The math behind this match</summary>
       <div class="formula">
@@ -160,12 +168,10 @@ function computeMatch() {
 }
 
 function resetTest() {
+  cancelAdvance();
+  currentQuestion = 0;
   answers.fill(null);
-  questionsContainer.querySelectorAll(".scale-option[aria-pressed='true']").forEach((button) => {
-    button.classList.add("is-resetting");
-    button.setAttribute("aria-pressed", "false");
-    button.addEventListener("animationend", () => button.classList.remove("is-resetting"), { once: true });
-  });
+  renderQuestions();
   document.querySelector("#error-box").hidden = true;
   document.querySelector("#result-panel").hidden = true;
   document.body.classList.remove("results-open");
@@ -179,10 +185,10 @@ questionsContainer.addEventListener("click", (event) => {
 });
 document.querySelector("#compute-btn").addEventListener("click", computeMatch);
 document.querySelector("#clear-btn").addEventListener("click", resetTest);
-document.querySelector("#demo-fill-btn").addEventListener("click", () => {
-  resetTest();
-  [5, 4, 4, 5, 2, 2, 2, 1, 5, 4].forEach((value, index) => pickAnswer(index, value));
-  computeMatch();
+document.querySelector("#previous-btn").addEventListener("click", () => {
+  currentQuestion = Math.max(0, currentQuestion - 1);
+  renderQuestions();
+  document.querySelector("#question-text").focus({ preventScroll: true });
 });
 document.querySelector("#retake-btn").addEventListener("click", () => {
   resetTest();

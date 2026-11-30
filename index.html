@@ -78,9 +78,8 @@
         <div class="quiz-heading">
           <div class="section-heading">
             <h1>How do <em>you</em><br />like to study?</h1>
-            <p class="intro-copy">Choose the response that feels most like you. You can change an answer any time.</p>
+            <p class="intro-copy">Choose your answer to continue. Use Previous to change an earlier answer.</p>
           </div>
-          <button class="button button-quiet sample-button" type="button" id="demo-fill-btn">Try sample answers</button>
         </div>
 
         <div class="progress" aria-live="polite">
@@ -96,8 +95,9 @@
         <div class="section-actions quiz-actions">
           <button class="button button-quiet" type="button" data-next="2">← Back</button>
           <div class="action-group">
+            <button class="button button-quiet" type="button" id="previous-btn" hidden>← Previous</button>
             <button class="button button-quiet" type="button" id="clear-btn">Clear answers</button>
-            <button class="button button-dark" type="button" id="compute-btn">Show my match <span aria-hidden="true">→</span></button>
+            <button class="button button-dark" type="button" id="compute-btn" hidden>Show my match <span aria-hidden="true">→</span></button>
           </div>
         </div>
 
@@ -105,19 +105,10 @@
 
       <section class="step-section" id="step-4">
         <div class="section-heading">
-          <h1>Use AI with<br /><em>intention.</em></h1>
-          <p class="intro-copy">
-            This is a classroom project, not an official personality test or a sponsored
-            recommendation. A close match is just a starting point—choose tools that
-            work for your needs and check their privacy and pricing.
+            <h1>About this <em>project</em></h1>
+            <p class="intro-copy">
+            This is not an official personality test. This was only made for the fulfillment of the Final Project in Math 10 :)
           </p>
-        </div>
-
-        <div class="ethics-list">
-          <p><span>01</span><strong>Learn, don’t copy.</strong> Use a tool to understand a step, then try it yourself.</p>
-          <p><span>02</span><strong>Check the answer.</strong> Compare AI-generated information with class materials.</p>
-          <p><span>03</span><strong>Protect your data.</strong> Think before sharing personal or school information.</p>
-          <p><span>04</span><strong>Keep it accessible.</strong> Consider cost, language, and access to devices or internet.</p>
         </div>
 
         <div class="section-actions">
@@ -130,9 +121,7 @@
     <section class="result-panel" id="result-panel" aria-live="polite" hidden>
       <div class="result-screen-content">
         <div class="result-intro">
-          <p class="match-kicker">Your study match</p>
-          <h1 id="result-title" tabindex="-1">Your next<br /><em>study buddy.</em></h1>
-          <p class="intro-copy">A suggestion based on your answers—not a test result or a probability.</p>
+          <h1 id="result-title" tabindex="-1">Your <em>result</em></h1>
         </div>
         <div id="match-card"></div>
         <div class="section-actions">
