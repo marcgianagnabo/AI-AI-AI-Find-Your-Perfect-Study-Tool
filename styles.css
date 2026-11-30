@@ -539,6 +539,8 @@ body.results-open { overflow: hidden; }
     transform: translateX(-50%);
     min-height: 0;
     object-position: right center;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
   .cover-shade {
     background:
