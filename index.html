@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="theme-color" content="#06101f" />
     <meta
       name="description"
       content="A short, student-made study preference quiz that uses cosine similarity to suggest an AI study tool."
@@ -20,10 +20,12 @@
         alt="AI-AI-AI: Find Your Perfect Study Tool, with a friendly robot"
         fetchpriority="high"
       />
-      <div class="cover-caption">
-        <span>MATH 10 · FINAL PROJECT</span>
-        <button class="text-button" type="button" id="start-btn">Start the quiz <span aria-hidden="true">↓</span></button>
+      <div class="cover-shade" aria-hidden="true"></div>
+      <div class="mobile-cover-title" aria-hidden="true">
+        <strong>AI-AI-AI:</strong>
+        <span>Find Your Perfect<br />Study Tool</span>
       </div>
+      <a class="scroll-cue" href="#app-flow">Scroll to explore <span aria-hidden="true">↓</span></a>
     </header>
 
     <main class="page" id="app-flow">
@@ -36,7 +38,6 @@
 
       <section class="step-section active" id="step-1">
         <div class="section-heading">
-          <p class="eyebrow">A study preference quiz</p>
           <h1>Find a study tool<br />that fits <em>you.</em></h1>
           <p class="intro-copy">
             Answer 10 quick statements about how you like to study. Your answers become a
@@ -52,14 +53,13 @@
         </div>
 
         <div class="section-actions">
-          <button class="button button-quiet" type="button" data-scroll-cover>↑ Back to cover</button>
+          <a class="button button-quiet" href="#cover">↑ Back to cover</a>
           <button class="button button-dark" type="button" data-next="2">How does it work? <span aria-hidden="true">→</span></button>
         </div>
       </section>
 
       <section class="step-section" id="step-2">
         <div class="section-heading">
-          <p class="eyebrow">A little context</p>
           <h1>AI is math<br />at <em>work.</em></h1>
           <p class="intro-copy">
             AI tools use patterns in data to generate answers, organize information, and
@@ -84,7 +84,6 @@
       <section class="step-section" id="step-3">
         <div class="quiz-heading">
           <div class="section-heading">
-            <p class="eyebrow">10 statements · no time limit</p>
             <h1>How do <em>you</em><br />like to study?</h1>
             <p class="intro-copy">Choose the response that feels most like you. You can change an answer any time.</p>
           </div>
@@ -120,7 +119,6 @@
 
       <section class="step-section" id="step-4">
         <div class="section-heading">
-          <p class="eyebrow">Before you go</p>
           <h1>Use AI with<br /><em>intention.</em></h1>
           <p class="intro-copy">
             This is a classroom project, not an official personality test or a sponsored
@@ -143,9 +141,31 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <span>AI-AI-AI: Find Your Perfect Study Tool</span>
-      <span>MATH 10 · Mathematics &amp; AI</span>
-    </footer>
+    <aside class="bot-guide" id="bot-guide" aria-label="Study bot">
+      <div class="bot-message" id="bot-message">
+        <button class="bot-dismiss" id="bot-dismiss" type="button" aria-label="Hide study bot message">×</button>
+        <span id="bot-text" aria-live="off"></span>
+      </div>
+      <button class="bot-button" id="bot-button" type="button" aria-label="Wake the study bot for another message">
+        <svg class="bot-illustration" viewBox="0 0 120 140" role="img" aria-label="Friendly robot mascot">
+          <ellipse class="bot-shadow" cx="61" cy="131" rx="33" ry="6" />
+          <path class="bot-aerial" d="M60 17V8" />
+          <circle class="bot-aerial-tip" cx="60" cy="7" r="4" />
+          <path class="bot-ear" d="M20 45c-10 1-12 7-12 17s4 16 14 16M100 45c10 1 12 7 12 17s-4 16-14 16" />
+          <rect class="bot-head" x="17" y="22" width="86" height="68" rx="22" />
+          <rect class="bot-face" x="27" y="34" width="66" height="43" rx="13" />
+          <g class="bot-eyes">
+            <ellipse cx="47" cy="54" rx="4" ry="7" />
+            <ellipse cx="73" cy="54" rx="4" ry="7" />
+          </g>
+          <path class="bot-smile" d="M51 66q9 8 18 0" />
+          <path class="bot-neck" d="M54 90v8h13v-8" />
+          <path class="bot-body" d="M36 98q24-9 48 0l10 26q-34 13-68 0z" />
+          <circle class="bot-core" cx="60" cy="111" r="6" />
+          <path class="bot-arm" d="m35 103-12 12m62-12 12 12" />
+        </svg>
+        <span class="bot-spark" aria-hidden="true">✦</span>
+      </button>
+    </aside>
   </body>
 </html>

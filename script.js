@@ -156,13 +156,8 @@ function resetTest() {
   updateProgress();
 }
 
-document.querySelector("#start-btn").addEventListener("click", () => {
-  goToStep(1);
-  document.querySelector("#app-flow").scrollIntoView({ behavior: "smooth", block: "start" });
-});
 stepLinks.forEach((link) => link.addEventListener("click", () => goToStep(Number(link.dataset.step))));
 document.querySelectorAll("[data-next]").forEach((button) => button.addEventListener("click", () => goToStep(Number(button.dataset.next))));
-document.querySelector("[data-scroll-cover]").addEventListener("click", () => document.querySelector("#cover").scrollIntoView({ behavior: "smooth" }));
 questionsContainer.addEventListener("click", (event) => {
   const button = event.target.closest(".scale-option");
   if (button) pickAnswer(Number(button.dataset.question), Number(button.dataset.value));
@@ -176,6 +171,45 @@ document.querySelector("#demo-fill-btn").addEventListener("click", () => {
 document.querySelector("#retake-btn").addEventListener("click", () => {
   resetTest();
   goToStep(1);
+});
+
+const botGuide = document.querySelector("#bot-guide");
+const botMessage = document.querySelector("#bot-message");
+const botText = document.querySelector("#bot-text");
+const botButton = document.querySelector("#bot-button");
+const botMessages = [
+  "Hey! Ready to find your study rhythm?",
+  "Tiny steps still move you forward.",
+  "A wrong answer is useful information, not a failure.",
+  "Take a breath. You’ve got time.",
+  "Try explaining the idea in your own words.",
+  "Curiosity is a pretty good study tool.",
+  "Need a hint? Break the problem into smaller parts.",
+  "Your best study style is the one that helps you learn.",
+  "Stretch your shoulders. Then keep going!",
+  "Remember: AI can help, but you’re doing the thinking.",
+];
+let previousBotMessage = -1;
+
+function showBotMessage() {
+  let nextIndex = Math.floor(Math.random() * botMessages.length);
+  if (botMessages.length > 1 && nextIndex === previousBotMessage) {
+    nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (botMessages.length - 1))) % botMessages.length;
+  }
+  previousBotMessage = nextIndex;
+  botText.textContent = botMessages[nextIndex];
+  botMessage.hidden = false;
+  botGuide.classList.add("is-awake");
+}
+
+window.setTimeout(showBotMessage, 650);
+window.setInterval(() => {
+  if (!botMessage.hidden) showBotMessage();
+}, 18000);
+
+botButton.addEventListener("click", showBotMessage);
+document.querySelector("#bot-dismiss").addEventListener("click", () => {
+  botMessage.hidden = true;
 });
 
 renderQuestions();
