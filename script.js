@@ -1,15 +1,15 @@
 // The quiz runs entirely in the browser. No answers are sent or stored.
 const STATEMENTS = [
   { axis: 0, dir: 1, label: "Recall · Review", text: "I remember lessons best when I test myself with flashcards and practice quizzes rather than just re-reading notes." },
-  { axis: 1, dir: 1, label: "Guided · Self-directed", text: "When I get stuck on a tough topic, I want an AI tutor to guide me step by step with hints." },
+  { axis: 1, dir: 1, label: "Study guidance", text: "When I get stuck on a tough topic, I want an AI tutor to guide me step by step with hints." },
   { axis: 2, dir: 1, label: "Multimedia · Text", text: "Audio summaries, visual diagrams, and gamified streaks keep me much more focused than plain text pages." },
   { axis: 3, dir: 1, label: "Free-first · Power features", text: "Having a generous free plan without strict paywalls is one of my top priorities when picking a study app." },
   { axis: 0, dir: -1, label: "Recall · Review", text: "Before answering practice questions, I prefer reading clean, structured summaries of the whole chapter." },
-  { axis: 1, dir: -1, label: "Guided · Self-directed", text: "I prefer organizing my own study folders, schedules, and review sets without a chatbot telling me what to do." },
+  { axis: 1, dir: -1, label: "Study guidance", text: "I prefer organizing my own study folders, schedules, and review sets without a chatbot telling me what to do." },
   { axis: 2, dir: -1, label: "Multimedia · Text", text: "I review fastest using concise written bullet points and structured text outlines without extra animations." },
   { axis: 3, dir: -1, label: "Free-first · Power features", text: "I don't mind using feature-packed all-in-one workspaces or freemium tools if they bundle quizzes, audio, and planners together." },
   { axis: 0, dir: 1, label: "Recall · Review", text: "Spaced repetition and rapid self-quizzing are essential parts of how I prepare for exams." },
-  { axis: 1, dir: 1, label: "Guided · Self-directed", text: "Having personalized exam roadmaps or worked-out problem breakdowns helps me stay on track during exam week." },
+  { axis: 1, dir: 1, label: "Study guidance", text: "Having personalized exam roadmaps or worked-out problem breakdowns helps me stay on track during exam week." },
 ];
 
 const TOOLS = [
@@ -25,17 +25,15 @@ const TOOLS = [
 const answers = Array(STATEMENTS.length).fill(null);
 const questionsContainer = document.querySelector("#questions-container");
 const sections = [...document.querySelectorAll(".step-section")];
-const stepLinks = [...document.querySelectorAll(".step-link")];
 
 function goToStep(step) {
   sections.forEach((section) => section.classList.toggle("active", section.id === `step-${step}`));
-  stepLinks.forEach((link) => {
-    const number = Number(link.dataset.step);
-    link.classList.toggle("active", number === step);
-    link.classList.toggle("done", number < step);
-    link.setAttribute("aria-current", number === step ? "step" : "false");
-  });
   document.querySelector("#app-flow").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (step === 3) {
+    questionsContainer.classList.remove("animate-in");
+    void questionsContainer.offsetWidth;
+    questionsContainer.classList.add("animate-in");
+  }
 }
 
 function renderQuestions() {
@@ -52,7 +50,7 @@ function renderQuestions() {
     `).join("");
 
     return `
-      <article class="question" id="question-${index}">
+      <article class="question" id="question-${index}" style="--question-index:${index}">
         <div class="question-meta"><span>Statement ${String(index + 1).padStart(2, "0")} / 10</span><span>${statement.label}</span></div>
         <p class="question-text">${statement.text}</p>
         <div class="scale-labels" aria-hidden="true"><span>Strongly disagree</span><span>Strongly agree</span></div>
@@ -73,8 +71,20 @@ function updateProgress() {
 }
 
 function pickAnswer(questionIndex, value) {
-  answers[questionIndex] = value;
   const question = document.querySelector(`#question-${questionIndex}`);
+  const wasSelected = answers[questionIndex] === value;
+  question.querySelectorAll(".scale-option").forEach((button) => button.classList.remove("is-resetting"));
+  if (wasSelected) {
+    answers[questionIndex] = null;
+    const selectedButton = question.querySelector(`[data-value="${value}"]`);
+    selectedButton.classList.add("is-resetting");
+    selectedButton.setAttribute("aria-pressed", "false");
+    selectedButton.addEventListener("animationend", () => selectedButton.classList.remove("is-resetting"), { once: true });
+    updateProgress();
+    return;
+  }
+
+  answers[questionIndex] = value;
   question.querySelectorAll(".scale-option").forEach((button) => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.value) === value));
   });
@@ -145,18 +155,23 @@ function computeMatch() {
 
   const panel = document.querySelector("#result-panel");
   panel.hidden = false;
-  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.body.classList.add("results-open");
+  document.querySelector("#result-title").focus({ preventScroll: true });
 }
 
 function resetTest() {
   answers.fill(null);
-  questionsContainer.querySelectorAll(".scale-option").forEach((button) => button.setAttribute("aria-pressed", "false"));
+  questionsContainer.querySelectorAll(".scale-option[aria-pressed='true']").forEach((button) => {
+    button.classList.add("is-resetting");
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("animationend", () => button.classList.remove("is-resetting"), { once: true });
+  });
   document.querySelector("#error-box").hidden = true;
   document.querySelector("#result-panel").hidden = true;
+  document.body.classList.remove("results-open");
   updateProgress();
 }
 
-stepLinks.forEach((link) => link.addEventListener("click", () => goToStep(Number(link.dataset.step))));
 document.querySelectorAll("[data-next]").forEach((button) => button.addEventListener("click", () => goToStep(Number(button.dataset.next))));
 questionsContainer.addEventListener("click", (event) => {
   const button = event.target.closest(".scale-option");
@@ -165,6 +180,7 @@ questionsContainer.addEventListener("click", (event) => {
 document.querySelector("#compute-btn").addEventListener("click", computeMatch);
 document.querySelector("#clear-btn").addEventListener("click", resetTest);
 document.querySelector("#demo-fill-btn").addEventListener("click", () => {
+  resetTest();
   [5, 4, 4, 5, 2, 2, 2, 1, 5, 4].forEach((value, index) => pickAnswer(index, value));
   computeMatch();
 });
@@ -173,43 +189,21 @@ document.querySelector("#retake-btn").addEventListener("click", () => {
   goToStep(1);
 });
 
-const botGuide = document.querySelector("#bot-guide");
-const botMessage = document.querySelector("#bot-message");
-const botText = document.querySelector("#bot-text");
-const botButton = document.querySelector("#bot-button");
-const botMessages = [
-  "Hey! Ready to find your study rhythm?",
-  "Tiny steps still move you forward.",
-  "A wrong answer is useful information, not a failure.",
-  "Take a breath. You’ve got time.",
-  "Try explaining the idea in your own words.",
-  "Curiosity is a pretty good study tool.",
-  "Need a hint? Break the problem into smaller parts.",
-  "Your best study style is the one that helps you learn.",
-  "Stretch your shoulders. Then keep going!",
-  "Remember: AI can help, but you’re doing the thinking.",
-];
-let previousBotMessage = -1;
-
-function showBotMessage() {
-  let nextIndex = Math.floor(Math.random() * botMessages.length);
-  if (botMessages.length > 1 && nextIndex === previousBotMessage) {
-    nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (botMessages.length - 1))) % botMessages.length;
-  }
-  previousBotMessage = nextIndex;
-  botText.textContent = botMessages[nextIndex];
-  botMessage.hidden = false;
-  botGuide.classList.add("is-awake");
-}
-
-window.setTimeout(showBotMessage, 650);
-window.setInterval(() => {
-  if (!botMessage.hidden) showBotMessage();
-}, 18000);
-
-botButton.addEventListener("click", showBotMessage);
-document.querySelector("#bot-dismiss").addEventListener("click", () => {
-  botMessage.hidden = true;
+document.querySelector("#result-edit").addEventListener("click", () => {
+  document.querySelector("#result-panel").hidden = true;
+  document.body.classList.remove("results-open");
+  goToStep(3);
+});
+document.querySelector("#result-continue").addEventListener("click", () => {
+  document.querySelector("#result-panel").hidden = true;
+  document.body.classList.remove("results-open");
+  goToStep(4);
+});
+document.querySelector("#return-to-results").addEventListener("click", () => {
+  goToStep(3);
+  document.querySelector("#result-panel").hidden = false;
+  document.body.classList.add("results-open");
+  document.querySelector("#result-title").focus({ preventScroll: true });
 });
 
 renderQuestions();

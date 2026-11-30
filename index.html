@@ -29,13 +29,6 @@
     </header>
 
     <main class="page" id="app-flow">
-      <nav class="stepper" aria-label="Project sections">
-        <button class="step-link active" type="button" data-step="1">01 <span>About</span></button>
-        <button class="step-link" type="button" data-step="2">02 <span>AI &amp; math</span></button>
-        <button class="step-link" type="button" data-step="3">03 <span>Your quiz</span></button>
-        <button class="step-link" type="button" data-step="4">04 <span>Takeaway</span></button>
-      </nav>
-
       <section class="step-section active" id="step-1">
         <div class="section-heading">
           <h1>Find a study tool<br />that fits <em>you.</em></h1>
@@ -108,13 +101,6 @@
           </div>
         </div>
 
-        <section class="result-panel" id="result-panel" aria-live="polite" hidden>
-          <div id="match-card"></div>
-          <div class="section-actions">
-            <button class="button button-quiet" type="button" data-next="3">← Edit answers</button>
-            <button class="button button-dark" type="button" data-next="4">Continue <span aria-hidden="true">→</span></button>
-          </div>
-        </section>
       </section>
 
       <section class="step-section" id="step-4">
@@ -135,37 +121,26 @@
         </div>
 
         <div class="section-actions">
-          <button class="button button-quiet" type="button" data-next="3">← Back to results</button>
+          <button class="button button-quiet" type="button" id="return-to-results">← Back to results</button>
           <button class="button button-dark" type="button" id="retake-btn">Start over ↺</button>
         </div>
       </section>
     </main>
 
-    <aside class="bot-guide" id="bot-guide" aria-label="Study bot">
-      <div class="bot-message" id="bot-message">
-        <button class="bot-dismiss" id="bot-dismiss" type="button" aria-label="Hide study bot message">×</button>
-        <span id="bot-text" aria-live="off"></span>
+    <section class="result-panel" id="result-panel" aria-live="polite" hidden>
+      <div class="result-screen-content">
+        <div class="result-intro">
+          <p class="match-kicker">Your study match</p>
+          <h1 id="result-title" tabindex="-1">Your next<br /><em>study buddy.</em></h1>
+          <p class="intro-copy">A suggestion based on your answers—not a test result or a probability.</p>
+        </div>
+        <div id="match-card"></div>
+        <div class="section-actions">
+          <button class="button button-quiet" type="button" id="result-edit">← Edit my answers</button>
+          <button class="button button-dark" type="button" id="result-continue">Continue to takeaway <span aria-hidden="true">→</span></button>
+        </div>
       </div>
-      <button class="bot-button" id="bot-button" type="button" aria-label="Wake the study bot for another message">
-        <svg class="bot-illustration" viewBox="0 0 120 140" role="img" aria-label="Friendly robot mascot">
-          <ellipse class="bot-shadow" cx="61" cy="131" rx="33" ry="6" />
-          <path class="bot-aerial" d="M60 17V8" />
-          <circle class="bot-aerial-tip" cx="60" cy="7" r="4" />
-          <path class="bot-ear" d="M20 45c-10 1-12 7-12 17s4 16 14 16M100 45c10 1 12 7 12 17s-4 16-14 16" />
-          <rect class="bot-head" x="17" y="22" width="86" height="68" rx="22" />
-          <rect class="bot-face" x="27" y="34" width="66" height="43" rx="13" />
-          <g class="bot-eyes">
-            <ellipse cx="47" cy="54" rx="4" ry="7" />
-            <ellipse cx="73" cy="54" rx="4" ry="7" />
-          </g>
-          <path class="bot-smile" d="M51 66q9 8 18 0" />
-          <path class="bot-neck" d="M54 90v8h13v-8" />
-          <path class="bot-body" d="M36 98q24-9 48 0l10 26q-34 13-68 0z" />
-          <circle class="bot-core" cx="60" cy="111" r="6" />
-          <path class="bot-arm" d="m35 103-12 12m62-12 12 12" />
-        </svg>
-        <span class="bot-spark" aria-hidden="true">✦</span>
-      </button>
-    </aside>
+    </section>
+
   </body>
 </html>
